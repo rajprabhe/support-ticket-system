@@ -89,7 +89,7 @@ Socket.IO events (server → client): `ticket:created`, `ticket:updated`, `ticke
 
 ## Security notes
 * bcrypt (12 rounds); login timing equalised; generic "Invalid email or password."
-* Refresh tokens: HttpOnly, SameSite=Strict (default), path-scoped to `/api/auth`, rotated on every use, stored server-side (hashed-by-id `jti`), reuse of an old token revokes all of the user's sessions (10 s grace for two tabs refreshing at once).
+* Refresh tokens: HttpOnly, SameSite=Strict (default), path-scoped to `/api/auth`, rotated on every use, tracked server-side by token id (`jti`; the token itself is never stored), reuse of an old token revokes all of the user's sessions (10 s grace for two tabs refreshing at once).
 * CSRF: SameSite cookie + required `X-Requested-With` header (forces a CORS preflight against the strict allowlist) + `Origin` check on `/refresh` and `/logout`.
 * express-validator on every body / query / param; allowlisted sort fields; non-string query values ignored (no operator injection); title search is a regex-escaped literal.
 * Ownership and `Open` status are part of the atomic Mongo filter for edit/delete. The role is re-read from the database on every request.
