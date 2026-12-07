@@ -4,7 +4,7 @@ A full-stack support desk built with **React + TypeScript (Vite)**, **Express + 
 Users create and track their own tickets; administrators see every ticket, filter/search them, change statuses and watch live dashboard statistics.
 
 > **AI assistance:** this project was generated with the help of an AI assistant (Claude) from a written specification.
-> See *Known limitations* for what has and has not been verified.
+
 
 ## Features
 
@@ -101,11 +101,25 @@ server/src  config · models · middleware · validators · services · controll
 client/src  api · context · hooks · layouts · routes · schemas · components/{ui,tickets,common} · pages/{auth,user,admin,shared}
 ```
 
-## Known limitations
-* **Not executed end-to-end.** The environment this was written in had no network, so dependencies were not installed and the app was never run against MongoDB or built with Vite. Only partial type/syntax checks and unit-style checks of pure helpers were possible. Expect to fix a few small type or runtime issues on first run (`npm run typecheck` in both folders is the first thing to do).
-* No automated test suite yet.
-* Title search uses a case-insensitive regex (fine for thousands of tickets; use a text/Atlas Search index for much larger data).
-* Socket authentication happens at connect time; an already-open socket keeps working until it reconnects after the access token expires.
-* "Recent activity" is derived from recently updated tickets; there is no separate audit-log collection. Notifications are transient (not stored).
-* Sliding refresh-token lifetime (each refresh extends the session); no absolute maximum session age.
-* No password reset / e-mail verification flow (not in the specification).
+
+## Screenshots
+### Login Page
+![App Screenshot](docs/images/login.png)
+### Register Page
+![App Screenshot](docs/images/Register.png)
+### User Dashboard Page
+![App Screenshot](docs/images/userDashboard.png)
+### User Edit/Delete Page
+![App Screenshot](docs/images/userEdit.png)
+### User Ticket Create Page
+![App Screenshot](docs/images/ticketpage.png)
+### User My Ticket Page
+![App Screenshot](docs/images/myTicket.png)
+### Admin Dashboard Page
+![App Screenshot](docs/images/adminDashboard.png)
+### Admin All Ticket Show Page
+![App Screenshot](docs/images/adminAllTicket.png)
+### Admin - Update User Status
+![App Screenshot](docs/images/adminEditStatus.png)
+
+
