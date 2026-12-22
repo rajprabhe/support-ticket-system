@@ -8,3 +8,10 @@ export const asyncHandler =
   (req, res, next) => {
     fn(req, res, next).catch(next);
   };
+
+
+// export const asyncHandler = (fn: AsyncFn) => {
+//   return (req, res, next) => {
+//     fn(req, res, next).catch(next);
+//   };
+// };

@@ -8,9 +8,9 @@ Users create and track their own tickets; administrators see every ticket, filte
 
 ## Features
 
-**Users** – register / log in (optional "keep me signed in"), dashboard with live counts, My Tickets (search, status/priority filter, sort, server-side pagination), create / view / edit / delete tickets (edit and delete only while **Open**, enforced on the server).
+**Users** – register / log in (optional "keep me signed in"), dashboard with live counts, My Tickets (typo-tolerant search across ticket titles and descriptions, status/priority filter, sort, server-side pagination), create / view / edit / delete tickets (edit and delete only while **Open**, enforced on the server).
 
-**Administrators** – admin dashboard (totals, status & priority distribution, recent tickets, recent activity), All Tickets (debounced search, filters, sort, pagination, filters kept in the URL), ticket details with creator info, explicit status change (Open / In Progress / Resolved).
+**Administrators** – admin dashboard (totals, status & priority distribution, recent tickets, recent activity), All Tickets (debounced typo-tolerant search across ticket titles and descriptions, filters, sort, pagination, filters kept in the URL), ticket details with creator info, explicit status change (Open / In Progress / Resolved).
 
 **Platform** – access token (in memory) + rotating refresh token (HttpOnly cookie), single-flight Axios refresh interceptor, role-based authorization on every endpoint, Socket.IO live updates with reconnect resync, skeleton / empty / error states, toasts, responsive layouts (sidebar → drawer), keyboard-accessible dialogs.
 
@@ -91,9 +91,9 @@ Socket.IO events (server → client): `ticket:created`, `ticket:updated`, `ticke
 * bcrypt (12 rounds); login timing equalised; generic "Invalid email or password."
 * Refresh tokens: HttpOnly, SameSite=Strict (default), path-scoped to `/api/auth`, rotated on every use, tracked server-side by token id (`jti`; the token itself is never stored), reuse of an old token revokes all of the user's sessions (10 s grace for two tabs refreshing at once).
 * CSRF: SameSite cookie + required `X-Requested-With` header (forces a CORS preflight against the strict allowlist) + `Origin` check on `/refresh` and `/logout`.
-* express-validator on every body / query / param; allowlisted sort fields; non-string query values ignored (no operator injection); title search is a regex-escaped literal.
+* express-validator on every body / query / param; allowlisted sort fields; non-string query values ignored (no operator injection); fuzzy search escapes user input before building its matching patterns.
 * Ownership and `Open` status are part of the atomic Mongo filter for edit/delete. The role is re-read from the database on every request.
-* helmet, CORS allowlist, 10 kb body limit, rate limits (login, register, refresh, global).
+* helmet, CORS allowlist, 10 kb body limit, rate limits (login, register, refresh, global); search terms are regex-escaped before fuzzy matching.
 
 ## Project structure
 ```

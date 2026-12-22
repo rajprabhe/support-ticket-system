@@ -43,11 +43,12 @@ export function TicketFilterBar({ filters, onChange, onClear, hasActiveFilters }
     <div className="rounded-xl border border-navy-100 bg-white p-4 shadow-card">
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,2fr)_repeat(3,minmax(0,1fr))_auto] lg:items-end">
         <Input
-          label="Search by title"
+          label="Search tickets"
           type="search"
           value={searchInput}
           onChange={(event) => setSearchInput(event.target.value)}
-          placeholder="Search tickets…"
+          placeholder="Search title or description…"
+          hint="Typo-tolerant search across ticket titles and descriptions."
           maxLength={100}
           leftIcon={<Search className="h-4 w-4" aria-hidden="true" />}
           containerClassName="sm:col-span-2 lg:col-span-1"

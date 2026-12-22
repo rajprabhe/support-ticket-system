@@ -46,10 +46,50 @@ export function parseListQuery(raw: Record<string, unknown>): ListQuery {
   };
 }
 
+function fuzzyRegex(term: string): string {
+  const escapedCharacters = [...term].map(escapeRegex);
+  const patterns = new Set([escapeRegex(term)]);
+
+  // Keep short terms literal to avoid matching unrelated tickets.
+  if (escapedCharacters.length < 3) return [...patterns][0];
+
+  for (let index = 0; index < escapedCharacters.length; index += 1) {
+    const before = escapedCharacters.slice(0, index).join('');
+    const after = escapedCharacters.slice(index + 1).join('');
+
+    // One missing character or one substituted character.
+    patterns.add(`${before}${after}`);
+    patterns.add(`${before}.${after}`);
+
+    // One extra character in the ticket text.
+    patterns.add(`${escapedCharacters.slice(0, index).join('')}.${escapedCharacters.slice(index).join('')}`);
+
+    // Adjacent transposition.
+    if (index + 1 < escapedCharacters.length) {
+      const swapped = [...escapedCharacters];
+      [swapped[index], swapped[index + 1]] = [swapped[index + 1], swapped[index]];
+      patterns.add(swapped.join(''));
+    }
+  }
+
+  return `(?:${[...patterns].join('|')})`;
+}
+
 export function buildTicketFilter(base: FilterQuery<ITicket>, q: ListQuery): FilterQuery<ITicket> {
   const filter: FilterQuery<ITicket> = { ...base };
   if (q.status) filter.status = q.status;
   if (q.priority) filter.priority = q.priority;
-  if (q.search) filter.title = { $regex: escapeRegex(q.search), $options: 'i' };
+  if (q.search) {
+    const terms = q.search.split(/\s+/).filter(Boolean);
+    filter.$and = [
+      ...(filter.$and ?? []),
+      ...terms.map((term) => ({
+        $or: [
+          { title: { $regex: fuzzyRegex(term), $options: 'i' } },
+          { description: { $regex: fuzzyRegex(term), $options: 'i' } },
+        ],
+      })),
+    ];
+  }
   return filter;
 }
